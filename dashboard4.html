@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Statement | Ayushman Shrestha</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        /* Premium Gradient & Color Palette */
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --success: #10b981;
+            --danger: #ef4444;
+            --neutral: #8b5cf6;
+            --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --hidden-text: #cbd5e1;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            margin: 0;
+            padding: 0;
+            color: var(--text-dark);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Top Header & Privacy Toggle */
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            background: var(--card-bg);
+            padding: 20px 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+            backdrop-filter: blur(10px);
+        }
+
+        .header-info h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin: 0 0 5px 0;
+            letter-spacing: -0.5px;
+        }
+        .header-info p { color: var(--text-muted); margin: 0; font-size: 14px; }
+
+        .privacy-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--text-dark);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .privacy-btn:hover { background: #334155; transform: translateY(-2px); }
+        .privacy-btn svg { width: 18px; height: 18px; fill: currentColor; }
+
+        /* Summary Cards */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+        .metric-card {
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);
+            border-bottom: 5px solid;
+            transition: transform 0.2s;
+            backdrop-filter: blur(10px);
+        }
+        .metric-card:hover { transform: translateY(-5px); }
+        .metric-card h3 {
+            margin: 0 0 10px 0;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+        }
+        .metric-value {
+            margin: 0;
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-dark);
+            transition: color 0.3s;
+        }
+        .is-hidden { color: var(--hidden-text); letter-spacing: 2px; }
+
+        .card-opening { border-bottom-color: var(--text-muted); }
+        .card-credits { border-bottom-color: var(--success); }
+        .card-debits { border-bottom-color: var(--danger); }
+        .card-closing { border-bottom-color: var(--neutral); }
+
+        /* Main Content Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+        }
+        @media (max-width: 950px) { .content-grid { grid-template-columns: 1fr; } }
+
+        .panel {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);
+            backdrop-filter: blur(10px);
+        }
+        .panel h2 { margin: 0 0 25px 0; font-size: 20px; }
+
+        .chart-container { position: relative; height: 320px; width: 100%; }
+
+        /* Interactive Controls (Search & Filters) */
+        .controls-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 12px 16px 12px 40px;
+            border: 1px solid var(--border-color);
+            border-radius: 30px;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            outline: none;
+            box-sizing: border-box;
+            background: #f8fafc;
+            transition: border-color 0.2s;
+        }
+        .search-box input:focus { border-color: var(--primary); }
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            fill: var(--text-muted);
+        }
+
+        .filter-tabs { display: flex; gap: 10px; }
+        .filter-btn {
+            padding: 10px 20px;
+            border: 1px solid var(--border-color);
+            background: #f8fafc;
+            border-radius: 30px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            font-size: 14px;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .filter-btn:hover { background: #e2e8f0; }
+        .filter-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        /* Table Styles */
+        .table-responsive { max-height: 450px; overflow-y: auto; padding-right: 5px; }
+        .table-responsive::-webkit-scrollbar { width: 6px; }
+        .table-responsive::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th {
+            position: sticky;
+            top: 0;
+            background-color: var(--card-bg);
+            color: var(--text-muted);
+            font-size: 12px;
+            text-transform: uppercase;
+            padding: 12px 16px;
+            border-bottom: 2px solid var(--border-color);
+            z-index: 10;
+        }
+        td { padding: 18px 16px; border-bottom: 1px solid var(--border-color); font-size: 15px; }
+        
+        tbody tr { transition: background-color 0.2s; }
+        tbody tr:hover { background-color: #f8fafc; }
+
+        .tx-desc { font-weight: 500; color: #1e293b; }
+        .tx-date { color: var(--text-muted); font-size: 14px; }
+        .pos { color: var(--success); font-weight: 600; }
+        .neg { color: var(--danger); font-weight: 600; }
+        
+        .empty-state { text-align: center; padding: 40px; color: var(--text-muted); font-style: italic; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-container">
+        <div class="header-info">
+            <h1>Statement Explorer</h1>
+            <p>A/C: 033325228405961 &nbsp;|&nbsp; 01 May '26 - 22 May '26</p>
+        </div>
+        <button class="privacy-btn" id="privacyToggleBtn" onclick="togglePrivacy()">
+            <svg id="eyeIcon" viewBox="0 0 24 24">
+                <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+            </svg>
+            <span id="privacyBtnText">Reveal Data</span>
+        </button>
+    </div>
+
+    <div class="metrics-grid">
+        <div class="metric-card card-opening">
+            <h3>Opening Balance</h3>
+            <p class="metric-value" id="val-opening">₹3,026.38</p>
+        </div>
+        <div class="metric-card card-credits">
+            <h3>Money In</h3>
+            <p class="metric-value" id="val-credits">₹38,264.14</p>
+        </div>
+        <div class="metric-card card-debits">
+            <h3>Money Out</h3>
+            <p class="metric-value" id="val-debits">₹41,135.69</p>
+        </div>
+        <div class="metric-card card-closing">
+            <h3>Closing Balance</h3>
+            <p class="metric-value" id="val-closing">₹154.83</p>
+        </div>
+    </div>
+
+    <div class="content-grid">
+        <div class="panel">
+            <h2>Cash Flow</h2>
+            <div class="chart-container">
+                <canvas id="cashFlowChart"></canvas>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Interactive Ledger</h2>
+            
+            <div class="controls-wrapper">
+                <div class="search-box">
+                    <svg class="search-icon" viewBox="0 0 24 24">
+                        <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+                    </svg>
+                    <input type="text" id="searchInput" placeholder="Search merchants or descriptions..." onkeyup="applyFilters()">
+                </div>
+
+                <div class="filter-tabs">
+                    <button class="filter-btn active" onclick="setTabFilter('all', this)">All</button>
+                    <button class="filter-btn" onclick="setTabFilter('credit', this)">Income</button>
+                    <button class="filter-btn" onclick="setTabFilter('debit', this)">Expenses</button>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Description</th>
+                            <th>Amount</th>
+                            <th>Balance</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactionBody">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- Application State ---
+    let isPrivacyMode = true; // Starts hidden
+    let currentTab = 'all';
+    let chartInstance = null;
+
+    const baseMetrics = {
+        opening: 3026.38,
+        credits: 38264.14,
+        debits: 41135.69,
+        closing: 154.83
+    };
+
+    // Transaction Database (From your Statement)
+    const transactions = [
+        { date: "01 May '26", desc: "UPI-Debit Aanushka Kundu", amount: -2500, balance: 526.82, type: "debit" },
+        { date: "01 May '26", desc: "UPI-Credit Mrs Usha Shrestha", amount: 1500, balance: 2026.82, type: "credit" },
+        { date: "01 May '26", desc: "UPI-Debit AAHHAA FAMILY REST", amount: -189, balance: 1437.82, type: "debit" },
+        { date: "04 May '26", desc: "UPI-Credit OM BAHADUR", amount: 10000, balance: 10040.10, type: "credit" },
+        { date: "09 May '26", desc: "UPI-Debit Self Transfer", amount: -10000, balance: 6.11, type: "debit" },
+        { date: "09 May '26", desc: "UPI-Credit Aanushka Kundu", amount: 2500, balance: 2506.11, type: "credit" },
+        { date: "12 May '26", desc: "UPI-Credit Baibhav Swaroop Pari", amount: 5000, balance: 6000.17, type: "credit" },
+        { date: "12 May '26", desc: "UPI-Debit SRI VENKATESHWARA", amount: -5890, balance: 1110.17, type: "debit" },
+        { date: "13 May '26", desc: "UPI-Credit Baibhav Swaroop Pari", amount: 5500, balance: 5510.32, type: "credit" },
+        { date: "13 May '26", desc: "Repayment", amount: -3423.38, balance: 2086.94, type: "debit" },
+        { date: "17 May '26", desc: "UPI-Credit Aanushka Kundu", amount: 2500, balance: 2574.63, type: "credit" },
+        { date: "19 May '26", desc: "UPI-Credit OM BAHADUR", amount: 2000, balance: 2031.79, type: "credit" }
+    ];
+
+    // --- Formatters ---
+    const formatMoney = (amount) => {
+        if (isPrivacyMode) return '••••••';
+        return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(Math.abs(amount));
+    };
+
+    // --- Core Functions ---
+    
+    // 1. Update Top Summary Cards
+    function renderMetrics() {
+        const ids = ['opening', 'credits', 'debits', 'closing'];
+        ids.forEach(id => {
+            const el = document.getElementById(`val-${id}`);
+            if (isPrivacyMode) {
+                el.textContent = '••••••';
+                el.classList.add('is-hidden');
+            } else {
+                el.textContent = formatMoney(baseMetrics[id]);
+                el.classList.remove('is-hidden');
+            }
+        });
+    }
+
+    // 2. Render the Table based on search & tabs
+    function renderTable(dataToRender) {
+        const tbody = document.getElementById('transactionBody');
+        tbody.innerHTML = ''; 
+
+        if (dataToRender.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" class="empty-state">No transactions match your search.</td></tr>';
+            return;
+        }
+
+        dataToRender.forEach(tx => {
+            const tr = document.createElement('tr');
+            const isCredit = tx.type === 'credit';
+            const sign = isCredit ? '+' : '-';
+            
+            // If private, clear styling to neutral. If public, apply red/green.
+            const amountClass = isPrivacyMode ? 'is-hidden' : (isCredit ? 'pos' : 'neg');
+            const amountDisplay = isPrivacyMode ? '••••••' : `${sign} ${formatMoney(tx.amount)}`;
+            const balDisplay = isPrivacyMode ? '••••••' : formatMoney(tx.balance);
+            const balClass = isPrivacyMode ? 'is-hidden' : '';
+
+            tr.innerHTML = `
+                <td class="tx-date">${tx.date}</td>
+                <td class="tx-desc">${tx.desc}</td>
+                <td class="${amountClass}">${amountDisplay}</td>
+                <td class="${balClass}">${balDisplay}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    // 3. Handle Chart Privacy Toggling
+    function renderChart() {
+        const ctx = document.getElementById('cashFlowChart').getContext('2d');
+        
+        // Data config based on privacy mode
+        const chartData = isPrivacyMode ? [50, 50] : [baseMetrics.credits, baseMetrics.debits];
+        const chartColors = isPrivacyMode ? ['#e2e8f0', '#cbd5e1'] : ['#10b981', '#ef4444'];
+        
+        if (chartInstance) {
+            chartInstance.data.datasets[0].data = chartData;
+            chartInstance.data.datasets[0].backgroundColor = chartColors;
+            chartInstance.options.plugins.tooltip.enabled = !isPrivacyMode; // Disable hover info in privacy mode
+            chartInstance.update();
+        } else {
+            // Initial Creation
+            chartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Money In', 'Money Out'],
+                    datasets: [{
+                        data: chartData,
+                        backgroundColor: chartColors,
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '75%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { family: "'Inter', sans-serif" } } },
+                        tooltip: { enabled: !isPrivacyMode }
+                    }
+                }
+            });
+        }
+    }
+
+    // --- Interaction Handlers ---
+
+    // Toggle Eye Icon & Reveal Data
+    window.togglePrivacy = function() {
+        isPrivacyMode = !isPrivacyMode;
+        
+        // Update Button UI
+        const btnText = document.getElementById('privacyBtnText');
+        const eyePath = document.querySelector('#eyeIcon path');
+        
+        if (isPrivacyMode) {
+            btnText.textContent = "Reveal Data";
+            // Eye Open icon
+            eyePath.setAttribute("d", "M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z");
+        } else {
+            btnText.textContent = "Hide Data";
+            // Eye Crossed icon (Privacy Off)
+            eyePath.setAttribute("d", "M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z");
+        }
+
+        // Re-render components with new state
+        renderMetrics();
+        applyFilters(); 
+        renderChart();
+    };
+
+    // Filter Logic (Search + Tabs combined)
+    window.applyFilters = function() {
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        
+        let filteredData = transactions.filter(tx => {
+            const matchesSearch = tx.desc.toLowerCase().includes(searchTerm);
+            const matchesTab = currentTab === 'all' || tx.type === currentTab;
+            return matchesSearch && matchesTab;
+        });
+
+        renderTable(filteredData);
+    };
+
+    // Tab Click Handler
+    window.setTabFilter = function(filterType, clickedButton) {
+        document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+        clickedButton.classList.add('active');
+        currentTab = filterType;
+        applyFilters();
+    };
+
+    // --- Initialization ---
+    document.addEventListener("DOMContentLoaded", function() {
+        renderMetrics();
+        renderTable(transactions);
+        renderChart();
+    });
+</script>
+
+</body>
+</html>
